@@ -1,0 +1,5 @@
+services:
+  - type: web
+    name: haftalik-var-yok-tablosu
+    runtime: static
+    staticPublishPath: .

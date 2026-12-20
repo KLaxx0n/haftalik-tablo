@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Haftalık Saatlik Var / Yok Tablosu</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --sidebar: #162033;
+      --border: #334155;
+      --border-soft: #263449;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.18);
+      --success-bg-hover: rgba(34, 197, 94, 0.28);
+      --success-border: rgba(34, 197, 94, 0.4);
+      --error: #ef4444;
+      --error-bg: rgba(239, 68, 68, 0.17);
+      --error-bg-hover: rgba(239, 68, 68, 0.27);
+      --error-border: rgba(239, 68, 68, 0.4);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --sidebar: #f8fafc;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --success: #16a34a;
+      --success-bg: rgba(22, 163, 74, 0.14);
+      --success-bg-hover: rgba(22, 163, 74, 0.24);
+      --success-border: rgba(22, 163, 74, 0.35);
+      --error: #dc2626;
+      --error-bg: rgba(220, 38, 38, 0.12);
+      --error-bg-hover: rgba(220, 38, 38, 0.22);
+      --error-border: rgba(220, 38, 38, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 14px;
+      line-height: 1.4;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    @media (min-width: 640px) {
+      body {
+        padding: 20px;
+      }
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .header-card {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-wrap {
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+
+    .title-input {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: var(--fg);
+      font-size: 18px;
+      font-weight: 700;
+      padding: 2px 6px;
+      margin-left: -6px;
+      width: 100%;
+      max-width: 360px;
+      font-family: inherit;
+    }
+
+    .title-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--bg);
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .badge-var {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .badge-yok {
+      background: var(--error-bg);
+      color: var(--error);
+      border: 1px solid var(--error-border);
+    }
+
+    .badge-empty {
+      background: var(--sidebar);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn, .select {
+      appearance: none;
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+      min-height: 34px;
+    }
+
+    .btn:hover, .select:hover {
+      border-color: var(--primary);
+    }
+
+    .btn-active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+
+    .btn-var-active {
+      background: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+    }
+
+    .btn-yok-active {
+      background: var(--error);
+      color: #ffffff;
+      border-color: var(--error);
+    }
+
+    .btn-danger:hover {
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .table-card {
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 640px;
+    }
+
+    thead tr {
+      background: var(--sidebar);
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      padding: 11px 8px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--fg);
+      border-right: 1px solid var(--border-soft);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    th:last-child {
+      border-right: none;
+    }
+
+    th:hover {
+      background: var(--card);
+    }
+
+    th.sticky-col, td.sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      text-align: left;
+      padding: 9px 10px;
+      width: 104px;
+      min-width: 96px;
+      border-right: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th.sticky-col {
+      background: var(--sidebar);
+      color: var(--muted);
+      z-index: 20;
+      cursor: default;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    td.hour-cell {
+      background: var(--card);
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    td.hour-cell:hover {
+      color: var(--fg);
+    }
+
+    td.schedule-cell {
+      padding: 10px 6px;
+      text-align: center;
+      border-right: 1px solid var(--border-soft);
+      cursor: pointer;
+      min-width: 76px;
+      transition: background-color 90ms ease, transform 70ms ease;
+    }
+
+    td.schedule-cell:last-child {
+      border-right: none;
+    }
+
+    td.schedule-cell:active {
+      transform: scale(0.96);
+    }
+
+    .cell-empty {
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .cell-empty:hover {
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .cell-var {
+      background: var(--success-bg);
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .cell-var:hover {
+      background: var(--success-bg-hover);
+    }
+
+    .cell-yok {
+      background: var(--error-bg);
+      color: var(--error);
+      font-weight: 700;
+    }
+
+    .cell-yok:hover {
+      background: var(--error-bg-hover);
+    }
+
+    tfoot tr {
+      background: var(--sidebar);
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    tfoot td {
+      padding: 10px 6px;
+      text-align: center;
+      border-right: 1px solid var(--border-soft);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    tfoot td:last-child {
+      border-right: none;
+    }
+
+    tfoot td.sticky-col {
+      background: var(--sidebar);
+      color: var(--muted);
+    }
+
+    .footer-note {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      left: auto;
+      z-index: 100;
+      background: var(--card);
+      color: var(--fg);
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="card header-card">
+      <div class="header-top">
+        <div class="title-wrap">
+          <input id="tableTitle" class="title-input" type="text" value="Haftalık Saatlik Program" aria-label="Tablo başlığı" />
+          <p class="subtitle">Hücrelere dokunarak veya sürükleyerek <strong>Var / Yok</strong> yazın. Gün veya saat başlığına dokunarak tüm satırı/sütunu doldurun.</p>
+        </div>
+        <div class="badges">
+          <span class="badge badge-var">Var: <strong id="countVar">0</strong></span>
+          <span class="badge badge-yok">Yok: <strong id="countYok">0</strong></span>
+          <span class="badge badge-empty">Boş: <strong id="countEmpty">168</strong></span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="btn-group" role="group" aria-label="İşaretleme modu">
+          <button type="button" class="btn mode-btn" data-mode="cycle">Döngü</button>
+          <button type="button" class="btn mode-btn" data-mode="var">✓ Var</button>
+          <button type="button" class="btn mode-btn" data-mode="yok">✕ Yok</button>
+          <button type="button" class="btn mode-btn" data-mode="empty">Silgi</button>
+        </div>
+
+        <div class="btn-group">
+          <select id="hourRange" class="select" aria-label="Saat aralığı">
+            <option value="0-23">Tüm Gün (00–23)</option>
+            <option value="7-23">Gündüz (07–23)</option>
+            <option value="8-22">Günlük (08–22)</option>
+            <option value="9-18">Mesai (09–18)</option>
+          </select>
+          <button id="shareBtn" type="button" class="btn" title="Tabloyu link olarak kopyalayıp telefonda/bilgisayarda açın">Link Paylaş</button>
+          <button id="exportCsvBtn" type="button" class="btn">CSV</button>
+          <button id="themeBtn" type="button" class="btn" title="Tema değiştir">☀ / ☾</button>
+          <button id="clearAllBtn" type="button" class="btn btn-danger">Temizle</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="card table-card">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr id="headerRow">
+              <th class="sticky-col">Saat</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody"></tbody>
+          <tfoot>
+            <tr id="summaryRow">
+              <td class="sticky-col">Toplam</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span>Değişiklikler cihazınızda otomatik kaydedilir.</span>
+      <span>Cihazlar arası aktarmak için <strong>Link Paylaş</strong> butonunu kullanabilirsiniz.</span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'haftalik_var_yok_tablosu_v1';
+      const THEME_KEY = 'haftalik_var_yok_theme';
+      const DAYS = [
+        { key: 'pzt', label: 'Pazartesi' },
+        { key: 'sal', label: 'Salı' },
+        { key: 'car', label: 'Çarşamba' },
+        { key: 'per', label: 'Perşembe' },
+        { key: 'cum', label: 'Cuma' },
+        { key: 'cmt', label: 'Cumartesi' },
+        { key: 'paz', label: 'Pazar' }
+      ];
+
+      let state = {
+        title: 'Haftalık Saatlik Program',
+        range: '0-23',
+        data: {}
+      };
+
+      let activeMode = 'cycle';
+      let isPointerDown = false;
+      let dragValue = '';
+      let toastTimer = null;
+
+      const titleInput = document.getElementById('tableTitle');
+      const hourRangeSelect = document.getElementById('hourRange');
+      const headerRow = document.getElementById('headerRow');
+      const tbody = document.getElementById('scheduleBody');
+      const summaryRow = document.getElementById('summaryRow');
+      const countVarEl = document.getElementById('countVar');
+      const countYokEl = document.getElementById('countYok');
+      const countEmptyEl = document.getElementById('countEmpty');
+      const modeButtons = document.querySelectorAll('.mode-btn');
+      const toastEl = document.getElementById('toast');
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300);
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+      }
+
+      function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+        if (saved === 'light' || saved === 'dark') {
+          applyTheme(saved);
+        } else {
+          const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+          applyTheme(prefersLight ? 'light' : 'dark');
+        }
+      }
+
+      function encodeGridToHash() {
+        // 7 gün x 24 saat = 168 karakter: 0=boş, 1=var, 2=yok
+        let bits = '';
+        DAYS.forEach((d) => {
+          for (let h = 0; h < 24; h++) {
+            const v = state.data[d.key + '-' + h] || '';
+            bits += v === 'var' ? '1' : v === 'yok' ? '2' : '0';
+          }
+        });
+        const params = new URLSearchParams();
+        params.set('g', bits);
+        params.set('r', state.range);
+        if (state.title && state.title !== 'Haftalık Saatlik Program') {
+          params.set('t', state.title);
+        }
+        return '#' + params.toString();
+      }
+
+      function tryLoadFromHash() {
+        if (!window.location.hash || window.location.hash.length < 3) return false;
+        try {
+          const params = new URLSearchParams(window.location.hash.slice(1));
+          const g = params.get('g');
+          if (!g || g.length !== 168) return false;
+          const newData = {};
+          let idx = 0;
+          DAYS.forEach((d) => {
+            for (let h = 0; h < 24; h++) {
+              const ch = g[idx++];
+              if (ch === '1') newData[d.key + '-' + h] = 'var';
+              else if (ch === '2') newData[d.key + '-' + h] = 'yok';
+            }
+          });
+          state.data = newData;
+          if (params.get('r')) state.range = params.get('r');
+          if (params.get('t')) state.title = params.get('t');
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function loadState() {
+        const fromHash = tryLoadFromHash();
+        if (!fromHash) {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && typeof parsed === 'object') {
+                if (typeof parsed.title === 'string') state.title = parsed.title;
+                if (typeof parsed.range === 'string') state.range = parsed.range;
+                if (parsed.data && typeof parsed.data === 'object') state.data = parsed.data;
+              }
+            }
+          } catch (e) {}
+        } else {
+          saveState();
+          showToast('Paylaşılan tablo yüklendi.');
+        }
+        titleInput.value = state.title;
+        hourRangeSelect.value = state.range;
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function formatHour(h) {
+        const start = String(h).padStart(2, '0') + ':00';
+        const end = String((h + 1) % 24).padStart(2, '0') + ':00';
+        return start + '–' + end;
+      }
+
+      function getVisibleHours() {
+        const [start, end] = state.range.split('-').map(Number);
+        const list = [];
+        for (let h = start; h <= end; h++) list.push(h);
+        return list;
+      }
+
+      function getCellVal(dayKey, hour) {
+        return state.data[dayKey + '-' + hour] || '';
+      }
+
+      function setCellVal(dayKey, hour, val) {
+        const key = dayKey + '-' + hour;
+        if (val === 'var' || val === 'yok') state.data[key] = val;
+        else delete state.data[key];
+      }
+
+      function nextCycleValue(curr) {
+        if (curr === '') return 'var';
+        if (curr === 'var') return 'yok';
+        return '';
+      }
+
+      function applyCellVisual(td, val) {
+        td.classList.remove('cell-var', 'cell-yok', 'cell-empty');
+        if (val === 'var') {
+          td.classList.add('cell-var');
+          td.textContent = 'Var';
+        } else if (val === 'yok') {
+          td.classList.add('cell-yok');
+          td.textContent = 'Yok';
+        } else {
+          td.classList.add('cell-empty');
+          td.textContent = '—';
+        }
+      }
+
+      function updateCounts() {
+        const hours = getVisibleHours();
+        let totalVar = 0, totalYok = 0, totalEmpty = 0;
+
+        DAYS.forEach((day) => {
+          let dVar = 0, dYok = 0;
+          hours.forEach((h) => {
+            const v = getCellVal(day.key, h);
+            if (v === 'var') dVar++;
+            else if (v === 'yok') dYok++;
+            else totalEmpty++;
+          });
+          totalVar += dVar;
+          totalYok += dYok;
+          const sumCell = summaryRow.querySelector('[data-summary="' + day.key + '"]');
+          if (sumCell) {
+            sumCell.innerHTML =
+              '<span style="color:var(--success)">' + dVar + ' Var</span>' +
+              ' <span style="color:var(--muted)">/</span> ' +
+              '<span style="color:var(--error)">' + dYok + ' Yok</span>';
+          }
+        });
+
+        countVarEl.textContent = totalVar;
+        countYokEl.textContent = totalYok;
+        countEmptyEl.textContent = totalEmpty;
+      }
+
+      function updateModeButtons() {
+        modeButtons.forEach((btn) => {
+          const m = btn.dataset.mode;
+          btn.classList.remove('btn-active', 'btn-var-active', 'btn-yok-active');
+          if (m === activeMode) {
+            if (m === 'var') btn.classList.add('btn-var-active');
+            else if (m === 'yok') btn.classList.add('btn-yok-active');
+            else btn.classList.add('btn-active');
+          }
+        });
+      }
+
+      function toggleColumn(dayKey) {
+        const hours = getVisibleHours();
+        let targetVal = '';
+        if (activeMode === 'var' || activeMode === 'yok') {
+          targetVal = hours.every((h) => getCellVal(dayKey, h) === activeMode) ? '' : activeMode;
+        } else if (activeMode === 'empty') {
+          targetVal = '';
+        } else {
+          const allVar = hours.every((h) => getCellVal(dayKey, h) === 'var');
+          const allYok = hours.every((h) => getCellVal(dayKey, h) === 'yok');
+          targetVal = allVar ? 'yok' : allYok ? '' : 'var';
+        }
+        hours.forEach((h) => {
+          setCellVal(dayKey, h, targetVal);
+          const td = tbody.querySelector('[data-day="' + dayKey + '"][data-hour="' + h + '"]');
+          if (td) applyCellVisual(td, targetVal);
+        });
+        saveState();
+        updateCounts();
+      }
+
+      function toggleRow(hour) {
+        let targetVal = '';
+        if (activeMode === 'var' || activeMode === 'yok') {
+          targetVal = DAYS.every((d) => getCellVal(d.key, hour) === activeMode) ? '' : activeMode;
+        } else if (activeMode === 'empty') {
+          targetVal = '';
+        } else {
+          const allVar = DAYS.every((d) => getCellVal(d.key, hour) === 'var');
+          const allYok = DAYS.every((d) => getCellVal(d.key, hour) === 'yok');
+          targetVal = allVar ? 'yok' : allYok ? '' : 'var';
+        }
+        DAYS.forEach((d) => {
+          setCellVal(d.key, hour, targetVal);
+          const td = tbody.querySelector('[data-day="' + d.key + '"][data-hour="' + hour + '"]');
+          if (td) applyCellVisual(td, targetVal);
+        });
+        saveState();
+        updateCounts();
+      }
+
+      function buildHeaderAndFooter() {
+        while (headerRow.children.length > 1) headerRow.removeChild(headerRow.lastChild);
+        while (summaryRow.children.length > 1) summaryRow.removeChild(summaryRow.lastChild);
+
+        DAYS.forEach((day) => {
+          const th = document.createElement('th');
+          th.textContent = day.label;
+          th.title = day.label + ' gününün tamamını işaretle';
+          th.addEventListener('click', () => toggleColumn(day.key));
+          headerRow.appendChild(th);
+
+          const sumTd = document.createElement('td');
+          sumTd.dataset.summary = day.key;
+          summaryRow.appendChild(sumTd);
+        });
+      }
+
+      function renderTable() {
+        const hours = getVisibleHours();
+        tbody.innerHTML = '';
+
+        hours.forEach((h) => {
+          const tr = document.createElement('tr');
+          const hourTd = document.createElement('td');
+          hourTd.className = 'sticky-col hour-cell';
+          hourTd.textContent = formatHour(h);
+          hourTd.title = formatHour(h) + ' satırının tamamını işaretle';
+          hourTd.addEventListener('click', () => toggleRow(h));
+          tr.appendChild(hourTd);
+
+          DAYS.forEach((day) => {
+            const td = document.createElement('td');
+            td.dataset.day = day.key;
+            td.dataset.hour = String(h);
+            td.className = 'schedule-cell';
+            applyCellVisual(td, getCellVal(day.key, h));
+
+            td.addEventListener('pointerdown', (e) => {
+              if (e.button === 2) return;
+              // Mobilde yatay kaydırmayı engellememek için sadece farede drag başlat
+              const current = getCellVal(day.key, h);
+              if (activeMode === 'cycle') dragValue = nextCycleValue(current);
+              else if (activeMode === 'var') dragValue = current === 'var' ? '' : 'var';
+              else if (activeMode === 'yok') dragValue = current === 'yok' ? '' : 'yok';
+              else dragValue = '';
+
+              if (e.pointerType === 'mouse') {
+                e.preventDefault();
+                isPointerDown = true;
+              }
+              setCellVal(day.key, h, dragValue);
+              applyCellVisual(td, dragValue);
+              saveState();
+              updateCounts();
+            });
+
+            td.addEventListener('pointerenter', () => {
+              if (!isPointerDown) return;
+              setCellVal(day.key, h, dragValue);
+              applyCellVisual(td, dragValue);
+              saveState();
+              updateCounts();
+            });
+
+            td.addEventListener('contextmenu', (e) => {
+              e.preventDefault();
+              setCellVal(day.key, h, '');
+              applyCellVisual(td, '');
+              saveState();
+              updateCounts();
+            });
+
+            tr.appendChild(td);
+          });
+
+          tbody.appendChild(tr);
+        });
+
+        updateCounts();
+      }
+
+      window.addEventListener('pointerup', () => { isPointerDown = false; });
+
+      modeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeMode = btn.dataset.mode;
+          updateModeButtons();
+        });
+      });
+
+      titleInput.addEventListener('input', () => {
+        state.title = titleInput.value;
+        saveState();
+      });
+
+      hourRangeSelect.addEventListener('change', () => {
+        state.range = hourRangeSelect.value;
+        saveState();
+        renderTable();
+      });
+
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        const curr = document.documentElement.getAttribute('data-theme');
+        applyTheme(curr === 'light' ? 'dark' : 'light');
+      });
+
+      document.getElementById('shareBtn').addEventListener('click', async () => {
+        const shareUrl = window.location.origin + window.location.pathname + encodeGridToHash();
+        window.history.replaceState(null, '', encodeGridToHash());
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          showToast('Paylaşım linki kopyalandı! Telefonda açabilirsiniz.');
+        } catch (e) {
+          showToast('Adres çubuğundaki linki kopyalayıp telefonda açabilirsiniz.');
+        }
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const hours = getVisibleHours();
+        const esc = (s) => '"' + String(s).replace(/"/g, '""') + '"';
+        const lines = [['Saat', ...DAYS.map((d) => d.label)].map(esc).join(';')];
+        hours.forEach((h) => {
+          lines.push([formatHour(h), ...DAYS.map((d) => {
+            const v = getCellVal(d.key, h);
+            return v === 'var' ? 'Var' : v === 'yok' ? 'Yok' : '';
+          })].map(esc).join(';'));
+        });
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'haftalik-var-yok-tablosu.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('CSV indirildi.');
+      });
+
+      document.getElementById('clearAllBtn').addEventListener('click', () => {
+        if (Object.keys(state.data).length === 0) {
+          showToast('Tablo zaten boş.');
+          return;
+        }
+        if (confirm('Tablodaki tüm Var / Yok işaretleri silinsin mi?')) {
+          state.data = {};
+          saveState();
+          renderTable();
+          showToast('Tablo temizlendi.');
+        }
+      });
+
+      initTheme();
+      loadState();
+      buildHeaderAndFooter();
+      updateModeButtons();
+      renderTable();
+    })();
+  </script>
+</body>
+</html>
